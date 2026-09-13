@@ -22,5 +22,14 @@
   - <https://share.google/aimode/b59UVXU8dfvms4h7C>
 - Set up some `jlucktay.dev` subdomain DNS against the pilot Deployment.
 
+- Or just install Tailscale instead of an Ingress, and keep the cluster completely private
+  - <https://tailscale.com/docs/kubernetes-operator/install-operator>
+
 - Set up GKE Connect Gateway so that the Google Cloud web console can maintain visibility into the cluster.
   - Connect Gateway requires (1) Fleet, and (2) Workload Identity.
+
+- If/when we need Terraform to manage objects inside the cluster: <https://github.com/hashicorp/terraform-provider-kubernetes/tree/main/_examples/gke>
+
+- <https://docs.cloud.google.com/kubernetes-engine/docs/learn/cymbal-books/lp1/deploy#access_the_app>
+- <https://share.google/aimode/wwljthKRToZVuN209>
+- <https://docs.cloud.google.com/kubernetes-engine/docs/how-to/exposing-apps>

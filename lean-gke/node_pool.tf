@@ -11,7 +11,7 @@ resource "google_container_node_pool" "main" {
   node_locations = setsubtract(data.google_compute_zones.available.names, random_shuffle.zone.result)
 
   autoscaling {
-    location_policy = "ANY"
+    location_policy = "BALANCED"
 
     total_min_node_count = 1
     total_max_node_count = 3
@@ -31,6 +31,8 @@ resource "google_container_node_pool" "main" {
     ]
 
     spot = true
+
+    tags = [local.zero_ingress_tag]
 
     boot_disk {
       disk_type = "pd-standard"

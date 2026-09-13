@@ -45,6 +45,15 @@ resource "google_container_cluster" "main" {
     }
   }
 
+  default_snat_status {
+    disabled = false
+  }
+
+  # Because Dataplane V2 is already active, Network Policies are inherently supported.
+  network_policy {
+    enabled = false
+  }
+
   ### Node setup
   # We can't create a cluster with no node pool defined, but we want to only use separately managed node pools.
   # So we create the smallest possible default node pool and immediately delete it.
@@ -86,6 +95,14 @@ resource "google_container_cluster" "main" {
   logging_service    = "none"
   monitoring_service = "none"
 
+  monitoring_config {
+    managed_prometheus {
+      enabled = false
+    }
+
+    enable_components = []
+  }
+
   enable_tpu = false
 
   addons_config {
@@ -100,17 +117,17 @@ resource "google_container_cluster" "main" {
     gke_backup_agent_config {
       enabled = false
     }
+
+    horizontal_pod_autoscaling {
+      disabled = true
+    }
+
+    http_load_balancing {
+      disabled = true
+    }
   }
 
   cost_management_config {
-    enabled = false
-  }
-
-  default_snat_status {
-    disabled = true
-  }
-
-  network_policy {
     enabled = false
   }
 

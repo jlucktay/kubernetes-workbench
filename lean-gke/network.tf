@@ -1,6 +1,8 @@
 locals {
   pods_range_name     = format("%s-pods", local.name)
   services_range_name = format("%s-services", local.name)
+
+  zero_ingress_tag = "gke-zero-ingress-node"
 }
 
 module "google_network" {
@@ -31,18 +33,39 @@ module "google_network" {
       },
     ]
   }
-}
 
-resource "google_compute_address" "main" {
-  project = module.google_project_factory.project_id
-  region  = var.region
+  ingress_rules = [
+    {
+      name        = format("%s-allow-master-ingress", local.name)
+      description = "Allow GKE control plane to reach kubelet for exec/logs"
 
-  name        = local.name
-  description = "Static public IP for access into the GKE cluster."
+      priority = 950
 
-  deletion_policy = "DELETE"
+      # > gcloud container clusters describe lean-gke --zone=europe-west2-c --format="value(endpoint)"
+      source_ranges = ["34.142.42.93/32"]
+      target_tags   = [local.zero_ingress_tag]
 
-  address_type = "EXTERNAL"
-  ip_version   = "IPV4"
-  network_tier = "STANDARD"
+      allow = [
+        {
+          protocol = "tcp"
+          ports    = ["10250", "443"]
+        }
+      ]
+    },
+    {
+      name        = format("%s-deny-all-ingress", local.name)
+      description = "Drop all incoming public traffic to GKE public nodes"
+
+      priority = 1100
+
+      source_ranges = ["0.0.0.0/0"]
+      target_tags   = [local.zero_ingress_tag]
+
+      deny = [
+        {
+          protocol = "all"
+        }
+      ]
+    }
+  ]
 }

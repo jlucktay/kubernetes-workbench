@@ -1,0 +1,49 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: '3'
+
+vars:
+  TF_CH_ENV: terraform -chdir=environments/dev
+
+tasks:
+  default: task --list-all
+
+  up:cluster:
+    desc: Bring up the whole Terraform stack.
+    method: checksum
+    sources:
+      - >-
+        {{.TASKFILE_DIR}}/**/*.tf
+    cmd: >-
+      {{.TF_CH_ENV}} apply
+
+  up:tailscale:
+    desc: Emit and execute the `task.up-tailscale.sh` script.
+    deps:
+      - task: up:cluster
+    cmds:
+      - bat --language=bash {{.TASKFILE_DIR}}/task.up-tailscale.sh
+      - >-
+        {{.TASKFILE_DIR}}/task.up-tailscale.sh
+
+  down:all:
+    desc: Tear down the whole Terraform stack.
+    cmd: >-
+      {{.TF_CH_ENV}} destroy
+
+  down:billed:
+    desc: Tear down the components of the Terraform stack that are billed for.
+    cmd: >-
+      {{.TF_CH_ENV}} destroy
+      --target=module.this.google_container_node_pool.main
+
+  # TODO: clean up old contexts/clusters/users/etc
+  get-credentials:
+    desc: Eval the output from the Terraform stack to retrieve cluster credentials.
+    cmd: >-
+      eval "$({{.TF_CH_ENV}} output --raw cmd_credentials)"
+
+  state:
+    desc: Run state commands on the Terraform stack.
+    cmd: >-
+      {{.TF_CH_ENV}} state {{.CLI_ARGS}}
